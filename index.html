@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>کافه ترز</title>
+  <style>
+    /* ─── توکن‌های رنگ و فونت ─── */
+    :root {
+      --cream:     #FAF7F2;
+      --sand:      #EDE5D8;
+      --espresso:  #2C1A0E;
+      --caramel:   #B5763A;
+      --warm-gray: #8A7E74;
+      --white:     #FFFFFF;
+      --card-bg:   #FFFFFF;
+
+      /* فونت‌های سیستمی — بدون نیاز به اینترنت */
+      --font-display: Georgia, 'Times New Roman', serif;
+      --font-body: 'Vazirmatn', 'IRANSans', Tahoma, Arial, sans-serif;
+
+      --radius: 18px;
+      --shadow: 0 8px 40px rgba(44,26,14,0.10);
+      --transition: 0.38s cubic-bezier(.4,0,.2,1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--cream);
+      color: var(--espresso);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── صفحه (view) ─── */
+    .view {
+      display: none;
+      min-height: 100vh;
+      animation: fadeIn 0.45s ease both;
+    }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ════════════════════════════════
+       صفحه اصلی (home)
+    ════════════════════════════════ */
+    #home {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    #home.active { display: flex; }
+
+    /* هدر اصلی */
+    .home-header {
+      width: 100%;
+      background: var(--espresso);
+      color: var(--cream);
+      text-align: center;
+      padding: 52px 24px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 110%, #B5763A33 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .home-header .tagline {
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 10px;
+      font-family: var(--font-body);
+    }
+    .home-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 10vw, 80px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: var(--white);
+    }
+    .home-header h1 span {
+      color: var(--caramel);
+    }
+    .home-header .subtitle {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--warm-gray);
+      letter-spacing: 1px;
+    }
+
+    /* گرید منو اصلی */
+    .home-grid {
+      display: grid;
+      /* 2 ستون در دسکتاپ، 1 ستون در موبایل */
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      padding: 36px 24px 48px;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    /* ────────────────────────────
+       کارت منو — قلب طراحی
+       هر کارت یه رنگ پس‌زمینه داره
+    ──────────────────────────── */
+    .menu-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 28px 28px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+    .menu-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--caramel);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform var(--transition);
+    }
+    .menu-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 56px rgba(44,26,14,0.16);
+      border-color: var(--caramel);
+    }
+    .menu-card:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    .card-icon {
+      font-size: 36px;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .card-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 6px;
+      font-family: var(--font-body);
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--espresso);
+      line-height: 1.2;
+    }
+    .card-desc {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--warm-gray);
+      line-height: 1.7;
+    }
+    .card-arrow {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;   /* چپ چون RTL است */
+      font-size: 20px;
+      color: var(--caramel);
+      transition: transform var(--transition);
+    }
+    .menu-card:hover .card-arrow { transform: translateX(-6px); }
+
+    /* ساعت کاری */
+    .home-footer {
+      width: 100%;
+      text-align: center;
+      padding: 0 24px 40px;
+      color: var(--warm-gray);
+      font-size: 13px;
+      line-height: 2;
+    }
+    .home-footer strong { color: var(--espresso); }
+
+    /* ════════════════════════════════
+       صفحات دسته‌بندی
+    ════════════════════════════════ */
+    .section-view {
+      display: none;
+      min-height: 100vh;
+    }
+    .section-view.active { display: block; }
+
+    /* هدر بخش */
+    .section-header {
+      background: var(--espresso);
+      color: var(--cream);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .section-header-inner {
+      padding: 36px 28px 32px;
+      position: relative;
+      z-index: 1;
+    }
+    .section-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 50% 120%, #B5763A44 0%, transparent 65%);
+    }
+
+    /* دکمه بازگشت */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: var(--cream);
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-family: var(--font-body);
+      cursor: pointer;
+      margin-bottom: 22px;
+      transition: background var(--transition);
+      backdrop-filter: blur(4px);
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.18); }
+    .back-btn .arrow { font-size: 16px; }
+
+    .section-icon { font-size: 44px; display: block; margin-bottom: 10px; }
+    .section-cat  {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 8vw, 52px);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .section-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(250,247,242,0.55);
+      font-style: italic;
+    }
+
+    /* لیست آیتم‌ها */
+    .items-list {
+      padding: 28px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .item-row {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 16px rgba(44,26,14,0.06);
+      border: 1.5px solid var(--sand);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .item-row:hover {
+      border-color: var(--caramel);
+      transform: translateX(-4px);
+    }
+
+    .item-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+    .item-sub {
+      font-size: 12px;
+      color: var(--warm-gray);
+      margin-top: 3px;
+    }
+    .item-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--caramel);
+      flex-shrink: 0;
+      margin-right: 4px; /* برای RTL */
+    }
+
+    /* ════════════════════════════════
+       ریسپانسیو موبایل
+    ════════════════════════════════ */
+    @media (max-width: 520px) {
+      .home-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 24px 16px 40px;
+      }
+      .menu-card { padding: 26px 22px 26px; }
+      .items-list { padding: 20px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     صفحه اصلی
+═══════════════════════════════════════ -->
+<div id="home" class="view active">
+
+  <header class="home-header">
+    <p class="tagline">Cafe · کافه</p>
+    <h1>کافه <span>ترز</span></h1>
+    <p class="subtitle">ساعت کاری: ۸ صبح الی ۱۱ شب</p>
+  </header>
+
+  <!-- ── گرید کارت‌های منو ──
+       برای اضافه یا حذف دسته‌بندی، یک .menu-card کامل اضافه/حذف کن
+       data-target باید با id صفحه مقصد مطابقت داشته باشد
+  ── -->
+  <div class="home-grid">
+
+    <!-- کارت ۱: قهوه -->
+    <div class="menu-card" onclick="goTo('coffee')">
+      <span class="card-icon">☕</span>
+      <p class="card-label">Espresso Bar</p>
+      <h2 class="card-title">قهوه</h2>
+      <p class="card-desc">اسپرسو، لاته، کاپوچینو و بیشتر — همه به صورت آیس هم سرو می‌شه</p>
+      <span class="card-arrow">←</span>
+    </div>
+
+    <!-- کارت ۲: نوشیدنی سرد -->
+    <div class="menu-card" onclick="goTo('cold')">
+      <span class="card-icon">🧊</span>
+      <p class="card-label">Cold Drinks</p>
+      <h2 class="card-title">نوشیدنی سرد</h2>
+      <p class="card-desc">موهیتو، آبمیوه‌های تازه    </p>
+      <span class="card-arrow">←</span>
+    </div>
+
+    <!-- کارت ۳: نوشیدنی گرم -->
+    <div class="menu-card" onclick="goTo('hot')">
+      <span class="card-icon">🍵</span>
+      <p class="card-label">Hot Drinks</p>
+      <h2 class="card-title">نوشیدنی گرم</h2>
+      <p class="card-desc">هات چاکلت، چای ماسالا، دمنوش و شیر نسکافه</p>
+      <span class="card-arrow">←</span>
+    </div>
+
+    <!-- کارت ۴: کیک و دسر -->
+    <div class="menu-card" onclick="goTo('dessert')">
+      <span class="card-icon">🎂</span>
+      <p class="card-label">Cakes & Desserts</p>
+      <h2 class="card-title">کیک و دسر</h2>
+      <p class="card-desc">کیک روز، کوکی شکلاتی و بستنی</p>
+      <span class="card-arrow">←</span>
+    </div>
+
+    <!-- کارت ۵: نوشیدنی ویژه (یه ستون کامل پایین) -->
+    <div class="menu-card" onclick="goTo('special')" style="grid-column: 1 / -1;">
+      <span class="card-icon">✨</span>
+      <p class="card-label">Special Drinks</p>
+      <h2 class="card-title">خنکی‌ها و نوشیدنی ویژه</h2>
+      <p class="card-desc">شربت بهار، زعفران، پرتقال زعفران و ماکتیل اسپرسو</p>
+      <span class="card-arrow">←</span>
+    </div>
+
+  </div>
+
+  <footer class="home-footer">
+    <strong>کافه ترز</strong><br/>
+    ساعت کاری: ۸ صبح الی ۱۱ شب
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     صفحه قهوه (Espresso Bar)
+═══════════════════════════════════════ -->
+<div id="coffee" class="section-view">
+  <div class="section-header">
+    <div class="section-header-inner">
+      <button class="back-btn" onclick="goHome()">
+        <span class="arrow">→</span> بازگشت
+      </button>
+      <span class="section-icon">☕</span>
+      <p class="section-cat">Espresso Bar</p>
+      <h2 class="section-title">قهوه</h2>
+      <!-- نکته: همه قهوه‌ها به صورت آیس هم سرو می‌شن -->
+      <p class="section-note">تمام قهوه‌ها به صورت آیس پذیرفته می‌شود</p>
+    </div>
+  </div>
+
+  <!-- ── لیست آیتم‌های قهوه ──
+       برای تغییر قیمت یا نام: فقط متن داخل .item-name یا .item-sub رو عوض کن
+       برای اضافه کردن آیتم: یه .item-row کامل کپی/پیست کن
+  ── -->
+  <div class="items-list">
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">اسپرسو</div>
+        <!-- اینجا قیمت یا توضیح اضافه کن -->
+        <!-- <div class="item-sub">قیمت: —</div> -->
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">دابل اسپرسو</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">آمریکانو</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">لاته</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">کاپوچینو</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">موکا</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">کارامل ماکیاتو</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">کارامل لاته</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">آفوگاتو </div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">ماکیاتو </div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">ماکیاتو </div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     صفحه نوشیدنی سرد
+═══════════════════════════════════════ -->
+<div id="cold" class="section-view">
+  <div class="section-header">
+    <div class="section-header-inner">
+      <button class="back-btn" onclick="goHome()">
+        <span class="arrow">→</span> بازگشت
+      </button>
+      <span class="section-icon">🧊</span>
+      <p class="section-cat">Cold Drinks</p>
+      <h2 class="section-title">نوشیدنی سرد</h2>
+    </div>
+  </div>
+
+  <!-- ── لیست نوشیدنی‌های سرد ── -->
+  <div class="items-list">
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">موهیتو</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">پرتقال</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">هندوانه لیمو</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">طالبی</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">شیر موز </div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">بلو کاراسو </div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     صفحه نوشیدنی گرم
+═══════════════════════════════════════ -->
+<div id="hot" class="section-view">
+  <div class="section-header">
+    <div class="section-header-inner">
+      <button class="back-btn" onclick="goHome()">
+        <span class="arrow">→</span> بازگشت
+      </button>
+      <span class="section-icon">🍵</span>
+      <p class="section-cat">Hot Drinks</p>
+      <h2 class="section-title">نوشیدنی گرم</h2>
+    </div>
+  </div>
+
+  <!-- ── لیست نوشیدنی‌های گرم ── -->
+  <div class="items-list">
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">هات چاکلت</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">شیر نسکافه</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">چای دمی کلاسیک</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">دمنوش</div>
+        <!-- طعم‌های دمنوش — می‌تونی تغییر بدی -->
+        <div class="item-sub">گل محمدی · گل گاوزبان · به لیمو</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     صفحه کیک و دسر
+═══════════════════════════════════════ -->
+<div id="dessert" class="section-view">
+  <div class="section-header">
+    <div class="section-header-inner">
+      <button class="back-btn" onclick="goHome()">
+        <span class="arrow">→</span> بازگشت
+      </button>
+      <span class="section-icon">🎂</span>
+      <p class="section-cat">Cakes & Desserts</p>
+      <h2 class="section-title">کیک و دسر</h2>
+    </div>
+  </div>
+
+  <!-- ── لیست کیک و دسر ── -->
+  <div class="items-list">
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">کیک روز</div>
+        <!-- اگه خواستی توضیح یا نام کیک رو اضافه کن -->
+        <!-- <div class="item-sub">کیک روز متغیر است</div> -->
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">کوکی شکلاتی</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">بستنی</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     صفحه نوشیدنی ویژه
+═══════════════════════════════════════ -->
+<div id="special" class="section-view">
+  <div class="section-header">
+    <div class="section-header-inner">
+      <button class="back-btn" onclick="goHome()">
+        <span class="arrow">→</span> بازگشت
+      </button>
+      <span class="section-icon">✨</span>
+      <p class="section-cat">Special Drinks</p>
+      <h2 class="section-title">خنکی‌ها و نوشیدنی ویژه</h2>
+    </div>
+  </div>
+
+  <!-- ── لیست نوشیدنی‌های ویژه ── -->
+  <div class="items-list">
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">شربت بهار</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">شربت زعفران</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">پرتقال زعفران</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+    <div class="item-row">
+      <div>
+        <div class="item-name">ماکتیل اسپرسو و پرتقال</div>
+      </div>
+      <span class="item-dot"></span>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     جاوا‌اسکریپت — ناوبری بین صفحات
+═══════════════════════════════════════ -->
+<script>
+  // همه صفحات section
+  const sectionIds = ['coffee', 'cold', 'hot', 'dessert', 'special'];
+
+  // رفتن به یه صفحه خاص
+  function goTo(id) {
+    // مخفی کردن صفحه اصلی
+    document.getElementById('home').classList.remove('active');
+
+    // مخفی کردن همه section‌ها
+    sectionIds.forEach(sid => {
+      document.getElementById(sid).classList.remove('active');
+    });
+
+    // نمایش section مقصد
+    document.getElementById(id).classList.add('active');
+
+    // اسکرول به بالا
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // برگشت به صفحه اصلی
+  function goHome() {
+    sectionIds.forEach(sid => {
+      document.getElementById(sid).classList.remove('active');
+    });
+    document.getElementById('home').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
